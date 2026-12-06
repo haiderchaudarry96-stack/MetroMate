@@ -95,7 +95,7 @@ Required input, amount format, identical stops, duplicate account and invalid cr
 | PostgreSQL restart persistence | Passed. The database contained 13 journey rows before and after restart. |
 | Flutter dependencies | pub get succeeded |
 | Flutter analysis | No issues in the verified source tree |
-| Host Flutter unit and widget tests | 9 passed, 0 failed, including GPS origin ranking, the walking-time adjustment and the fallback when street routing is unavailable. Verification used a source mirror outside OneDrive. |
+| Host Flutter unit and widget tests | 9 passed, 0 failed, including GPS origin ranking, the walking-time adjustment and the fallback when street routing is unavailable. |
 | Debug APK | Both APK variants were rebuilt. The signed USB APK was installed and launched on the physical Android phone. The phone reached the backend over USB and received HTTP 200. |
 | Native Android UI | Verified onboarding and real login, route search and exact details, the PKR 200 budget flow and PKR 20 remaining after the PKR 180 fare, and the assistant handoff to a PKR 120 transfer journey. |
 | Native automated integration test | 1 passed, 0 failed on the Android 14 emulator. Tested live API login, exact route details, restored secure session, SQLite cache and owner isolation, saved routes, budget, assistant and logout. |
@@ -105,11 +105,6 @@ Required input, amount format, identical stops, duplicate account and invalid cr
 [Test coverage and isolation](TEST_CASES.md)
 
 [Android screenshots](screenshots/android/) · [Debug APK release](https://github.com/haiderchaudarry96-stack/MetroMate/releases/tag/v0.2.0)
-
-## OneDrive build path
-
-OneDrive rejected a generated Flutter Secure Storage synthetic class path under mobile/build. The generated build tree was moved outside the synced Desktop folder. The Windows build script stages source and runs Flutter in local AppData. Only the finished APK is copied back. Flutter analysis, host tests, emulator integration, and a fresh debug build passed through the script. The signed APK was reinstalled and launched on the emulator. The OneDrive copy of mobile/build remained absent.
-
 
 ## Run and demo access
 
@@ -131,3 +126,7 @@ The root README has the PowerShell commands to configure, start and seed the dat
 ## Limitations and Phase 3
 
 Timetables and prices are synthetic. Driver position changes are explicit simulator actions. Voice recognition, live fleet GPS, traffic-aware travel times, and push notification delivery are outside this phase. The app uses snapshot-based cache refresh on demand. The route search is bounded to four legs and daily recurring service. Local debug builds use HTTP. The cloud release uses a signed APK and an HTTPS API. Driver and administrator operations were verified through the API.
+
+## Academic AI-use declaration
+
+Codex assisted with Flutter implementation, database development and testing. This declaration is part of the university submission documentation.

@@ -2,7 +2,7 @@
 
 ## 1. Figma connection and inspection
 
-The connected Figma MCP returned page metadata, frame design context, PNG references, and downloadable assets. Early session creation and several exports returned transport errors. Reconnecting and requesting individual frames recovered the relevant designs. A read-only prototype inspection verified the named starts and existing links. The Figma file was preserved.
+The design review used Figma page metadata, frames, PNG references, and exported assets. Prototype inspection verified the named flow entry points and links.
 
 The Figma flow names are **T1 — Find a route**, **T2 — Plan a budget-friendly journey**, and **T3 — Travel assistance**. The source contains a separate **MetroMate — Start at Splash** flow. The supplied course handout describes the Phase 3 dependency. A separate Phase 3 task document was unavailable, so this report uses the named high-fidelity flows and the file’s wireframe inventory.
 
@@ -152,7 +152,7 @@ The supplied Word document is the assignment reference. This delivery covers dev
 | 7.2 Stack | HTML5, CSS3 and vanilla JavaScript. Local JSON fixtures. Static HTTP for local development and relative paths suitable for GitHub Pages. No front-end library, database or backend. |
 | 7.3 Feature status | See the table below for the distinction between working UI actions and partly implemented product behavior. |
 | 7.4 Figma vs app | Six labeled side-by-side comparisons and a difference table are included. The visible Phase 1 adjustments are intentional. A Phase 5 decision about remaining copy, font sizes, and state parity belongs with the group’s testing. |
-| 7.5 Repository and demo | README includes static-server setup and sample login. The available handout has a blank team-contribution table, and the published GitHub repository and group video were outside this task. |
+| 7.5 Repository and demo | This report records the static-server setup and sample login for the Phase 1 prototype. The project README documents the Android release. |
 | 7.6 Optional backend | Not built in this frontend phase. |
 
 | Feature | Status | Phase 1 evidence |

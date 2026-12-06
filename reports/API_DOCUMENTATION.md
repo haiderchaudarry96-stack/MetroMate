@@ -2,7 +2,7 @@
 
 The local development API listens on 127.0.0.1:8787. Android Emulator reaches it through 10.0.2.2. A USB device can use adb reverse with an APK built using the device loopback URL. All responses use JSON except 204 responses. Errors have an error object with code and message. Timetables use daily synthetic departures in Faisalabad. All amounts returned by the API use integer paisa.
 
-The cloud Android build uses `https://metromate-faisalabad.vercel.app/api`. The public health check returns readiness JSON. Passenger, admin, and driver data require a MetroMate bearer token. The shared demo account listed in the README can use passenger endpoints. The deployed API returned HTTP 403 when that account attempted administrative reads, writes, and deletes, or driver trip operations. [Production API health](https://metromate-faisalabad.vercel.app/api/health) · [Public passenger demo](../README.md#install-on-android) · [Cloud deployment report](CLOUD_DEPLOYMENT_REPORT.md)
+The cloud Android build uses `https://metromate-faisalabad.vercel.app/api`. The public health check returns readiness JSON. Passenger, administrator, and driver endpoints require a MetroMate bearer token. The shared demo account has passenger permissions. [Production API health](https://metromate-faisalabad.vercel.app/api/health) · [Public passenger demo](../README.md#download-and-installation) · [Cloud deployment report](CLOUD_DEPLOYMENT_REPORT.md)
 
 | Method and path under /api | Access | Input and result |
 | --- | --- | --- |
