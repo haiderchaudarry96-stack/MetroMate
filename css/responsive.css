@@ -1,0 +1,34 @@
+@media (max-width: 340px) {
+  :root { --gutter: 12px; }
+  .search, .results, .transfer { padding-inline: 12px; }
+  .button { padding-inline: 8px; }
+  .search-form { padding-top: 20px; }
+  .search-intro .headline { font-size: 25px; }
+  .bottom-nav { font-size: 11px; }
+}
+
+@media (max-height: 660px) {
+  .search-form { padding-top: 18px; }
+  .login { padding-bottom: 12px; }
+  .login-panel { padding-top: 18px; }
+  .map-live { height: 320px; }
+}
+
+@media (min-width: 600px) {
+  body { padding: 20px; }
+  .app {
+    width: min(100%, 480px);
+    height: calc(100dvh - 40px);
+    max-height: 920px;
+    border: 1px solid #dfe4d9;
+    border-radius: 18px;
+    overflow: clip;
+  }
+  .content { padding-inline: 20px; }
+  .splash { padding: 0; }
+  .feedback { padding-inline: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: metromate
+      POSTGRES_USER: metromate
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set a local PostgreSQL password in backend/.env}
+    ports:
+      - "127.0.0.1:${PGPORT:-15432}:5432"
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U metromate -d metromate"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - transit_db:/var/lib/postgresql/data
+volumes:
+  transit_db:

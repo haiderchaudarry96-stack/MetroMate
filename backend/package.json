@@ -1,0 +1,23 @@
+{
+  "name": "metromate-api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24 <25"},
+  "scripts": {
+    "configure": "node src/database/configure.js",
+    "migrate": "node --env-file=.env src/database/migrate.js",
+    "seed": "node --env-file=.env seeds/seed.js",
+    "start": "node --env-file=.env src/server.js",
+    "test": "node --env-file=.env --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  }
+}

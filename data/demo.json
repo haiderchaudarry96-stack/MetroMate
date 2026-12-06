@@ -1,0 +1,56 @@
+{
+  "passenger": "Muneeb Ahmed",
+  "recent": [
+    ["Main campus", "Hostel", "Bus 20–30 min · Today"],
+    ["GTS Faisalabad", "Bus stand", "Bus 35–40 min · Yesterday"],
+    ["Home", "From main campus", "Bus 35–40 min · 3 days ago"]
+  ],
+  "stops": [
+    ["FAST Main Gate · Bay A", "09:45"],
+    ["Campus Road", "09:48"],
+    ["Allied Mor", "09:51"],
+    ["College Road", "09:54"],
+    ["University Town", "09:57"],
+    ["Campus Interchange · Transfer", "10:00"]
+  ],
+  "journey": [
+    ["University bus · 15 min", "09:45", "University main gate", "10:00", "Campus interchange", "University shuttle · 6 stops", "50"],
+    ["Walk · 5 min", "10:00", "Campus interchange", "10:05", "Central bus stop", "350 m · Follow Station Road", "0"],
+    ["Green Bus · 25 min", "10:05", "Central bus stop", "10:30", "Clock Tower", "Towards Clock Tower · 8 stops", "70"]
+  ],
+  "results": [
+    ["Shuttle + Green Bus", "45 min · 1 transfer", "Rs 120", "Best value", "15 min shuttle → 5 min walk → city bus", "View full journey", "transfer"],
+    ["Metro + walking", "30 min · 0 transfers", "Rs 180", "Faster", "Walk 5 min → Metro 18 min → Walk 4 min", "Compare budget routes", "affordable"],
+    ["Route with unknown fare", "Estimated 50 min · 2 transfers", "Fare unknown", "Unverified", "One paid leg has no verified fare record", "Fare unverified · check operator", ""]
+  ],
+  "budgetOptions": [
+    ["Lowest cost · PKR 120", "45 min · Within budget", "Bus 15 min → Walk 5 min → Bus 25 min", "Walking: 5 min · 1 transfer", "Same itinerary as detailed journey", "View details", "fare"],
+    ["Faster route · PKR 180", "30 min · Within budget", "Walk 5 min → Metro 18 min → Walk 4 min", "Walking: 9 min · 0 transfers", "Includes 3 min wait", "Compare routes", "results"],
+    ["Over budget · PKR 240", "25 min · Over budget by PKR 40", "Walk 3 min → Bus 6 min → Metro 10 min → Walk 3 min", "Walking: 6 min · 1 transfer", "Includes 3 min wait", "Change budget", "budget"]
+  ],
+  "notifications": [
+    ["Bus 24 arriving in 3 min", "Toward Central Station", "Oak Street · Stop 102", "Arriving · 9:41 AM"],
+    ["Train A delayed by 12 min", "Toward Riverside · Signal issue", "Expected departure: 9:52 AM", "Delayed · 9:36 AM"],
+    ["Bus 18 · 9:45 AM cancelled", "Toward North Park", "Next service: 10:00 AM", "Cancelled · 9:28 AM"]
+  ],
+  "offline": [
+    ["Morning commute", "Home → Office", "8.2 km · 24 min · Driving"],
+    ["Riverside walk", "Central Park → River trail", "3.4 km · 42 min · Walking"],
+    ["Station connection", "Home → Central Station", "2.1 km · 12 min · Cycling"],
+    ["Weekend ride", "City Square → Lakeside", "16.5 km · 58 min · Cycling"]
+  ],
+  "admin": [
+    ["Central Station – Airport", "12 stops · 24.5 km"],
+    ["North Park – Downtown", "8 stops · 11.2 km"],
+    ["East Market – University", "10 stops · 16.0 km"],
+    ["West End – City Hospital", "9 stops · 13.8 km"],
+    ["Bus Terminal – Riverside", "14 stops · 21.3 km"],
+    ["Old Town – Industrial Park", "11 stops · 18.6 km"]
+  ],
+  "driver": [
+    ["Main Gate", "09:45 · Board here"],
+    ["Campus East", "09:50 · Next stop"],
+    ["Library Junction", "09:55 · Upcoming"],
+    ["Campus Interchange", "10:00 · Last stop"]
+  ]
+}
