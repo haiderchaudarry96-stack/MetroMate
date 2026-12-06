@@ -31,3 +31,5 @@ Email and phone are individually unique. Passwords use bcrypt. Sessions have a U
 A search materializes the returned itineraries into journey, leg, and ordered-stop records in a transaction. Each selection has a stable ID for its recorded fare, names, and timestamps. New fare, schedule, or active-status changes affect new searches. Historical selections and cached plans preserve the itinerary that was chosen.
 
 The migration runner records each applied file transactionally. The demo seed preserves stable route IDs and adds the wider service windows to unedited baseline timetables. Custom timetables and existing trip references are preserved. SQLite caches retrieved itineraries by signed-in owner and exact journey ID on Android.
+
+The Neon PostgreSQL 17 deployment applied both migrations and verified 20 tables, 26 foreign key constraints and zero unvalidated foreign keys in the application schema. The owner and restricted application login negotiated TLS 1.3. See the [cloud deployment report](CLOUD_DEPLOYMENT_REPORT.md) for the seed inventory and access checks.

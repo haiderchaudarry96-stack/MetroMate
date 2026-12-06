@@ -2,6 +2,8 @@
 
 The local development API listens on 127.0.0.1:8787. Android Emulator reaches it through 10.0.2.2. A USB device can use adb reverse with an APK built using the device loopback URL. All responses use JSON except 204 responses. Errors have an error object with code and message. Timetables use daily synthetic departures in Faisalabad. All amounts returned by the API use integer paisa.
 
+The cloud Android build uses the HTTPS API ending in `/api`. See the [cloud deployment report](CLOUD_DEPLOYMENT_REPORT.md) for the verified service URL and test results.
+
 | Method and path under /api | Access | Input and result |
 | --- | --- | --- |
 | GET /health | Public | Checks PostgreSQL connectivity |
