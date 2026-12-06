@@ -6,7 +6,7 @@ MetroMate Phase 2 is a native Flutter Android app for planning journeys in a sim
 
 The cloud APK uses an HTTPS API on Vercel and a PostgreSQL database on Neon. The [cloud deployment report](reports/CLOUD_DEPLOYMENT_REPORT.md) records the verified service, Android build, and release status. The USB and emulator debug builds below remain available for local development.
 
-Deploy the `backend` directory to a Vercel **Hobby** project. The project configuration selects Express and the Singapore function region. Vercel runs the same Express app as a serverless function through `backend/app.js`. Set `APP_ENV=production`, set the pooled Neon runtime URL as `DATABASE_URL`, and configure `JWT_SECRET` in the project's protected Production environment. Use the stable production domain ending in `/api` for Android. `GET /api/health` verifies database readiness.
+Deploy the `backend` directory to a Vercel **Hobby** project. The project configuration selects Express with Singapore as the preferred function region. Vercel runs the same Express app as a serverless function through `backend/src/app.js`. Set `APP_ENV=production`, set the pooled Neon runtime URL as `DATABASE_URL`, and configure `JWT_SECRET` in the project's protected Production environment. Use the stable production domain ending in `/api` for Android. `GET /api/health` verifies database readiness.
 
 Run `npm run migrate` once with the Neon database owner connection before deploying. Use a restricted runtime database login on Render. Seed demo data and set separate demo passwords through the database owner connection before exposing the API. Cloud runtime startup does not seed accounts.
 

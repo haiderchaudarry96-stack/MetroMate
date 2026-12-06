@@ -1,4 +1,4 @@
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { pool } from './database/pool.js';
 
 await pool.query('SELECT 1');
