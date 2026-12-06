@@ -2,6 +2,26 @@
 
 MetroMate Phase 2 is a native Flutter Android app for planning journeys in a simulated Faisalabad transit network. The Express API handles authentication, routing, budgets, travel questions, and passenger and operator actions. PostgreSQL persists the data. Android uses SQLite for owner-scoped cached itineraries and secure storage for session tokens.
 
+## Cloud deployment
+
+The cloud APK uses an HTTPS API on Render and a PostgreSQL database on Neon. The [cloud deployment report](reports/CLOUD_DEPLOYMENT_REPORT.md) records the verified service, Android build, and release status. The USB and emulator debug builds below remain available for local development.
+
+Deploy the private repository's `main` branch to a Render **Free** Node.js web service. Set the root to `backend`, build command to `npm ci --omit=dev`, start command to `npm start`, and health check to `/api/health`. Set `APP_ENV=production`, use Render's `PORT`, and configure `DATABASE_URL` and `JWT_SECRET` in Render's protected environment settings. The API binds to `0.0.0.0` in production and verifies the database server's TLS certificate.
+
+Run `npm run migrate` once with the Neon database owner connection before deploying. Use a restricted runtime database login on Render. Seed demo data and set separate demo passwords through the database owner connection before exposing the API. Cloud runtime startup does not seed accounts.
+
+### Build the signed cloud APK
+
+Set `METROMATE_KEYSTORE_PATH`, `METROMATE_KEYSTORE_PASSWORD`, `METROMATE_KEY_ALIAS` and `METROMATE_KEY_PASSWORD` in the local build process. The release variant uses the Android package `edu.nu.metromate.metromate.cloud` so it can be installed alongside the USB debug app. Keep the release keystore and Gradle cache outside OneDrive.
+
+~~~powershell
+pwsh -NoProfile -File mobile/build-android.ps1 -Action BuildCloud `
+  -ApiBaseUrl "https://YOUR-RENDER-SERVICE.onrender.com/api" `
+  -GradleHome "D:/MetroMate-dev/gradle"
+~~~
+
+The build writes `mobile/artifacts/metromate-cloud.apk`. A first connection after Render has been idle can take about a minute. The app checks API readiness before sending the requested action. [Render Free services](https://render.com/docs/free)
+
 ## Start PostgreSQL and the API
 
 From the project root in PowerShell, use Node.js 24 LTS and Docker Compose. npm.cmd works in PowerShell without changing script execution policy.
@@ -42,7 +62,7 @@ adb reverse tcp:8787 tcp:8787
 pwsh -NoProfile -File mobile/build-android.ps1 -Action Run -Device DEVICE_ID -ApiBaseUrl http://127.0.0.1:8787/api
 ~~~
 
-To build a separate USB APK, use -Action Build -ApiBaseUrl http://127.0.0.1:8787/api -ApkName metromate-usb-debug.apk. The output is mobile/artifacts/metromate-usb-debug.apk. Keep the API running and use adb -d reverse tcp:8787 tcp:8787 when both an emulator and a USB phone are connected. Device integration tests use -Action DeviceTest -Device DEVICE_ID and read the demo password from the local backend configuration. For an Android device on the network, point -ApiBaseUrl at a reachable host and explicitly set the backend listen address. Production release setup and TLS belong to Phase 3.
+To build a separate USB APK, use -Action Build -ApiBaseUrl http://127.0.0.1:8787/api -ApkName metromate-usb-debug.apk. The output is mobile/artifacts/metromate-usb-debug.apk. Keep the API running and use adb -d reverse tcp:8787 tcp:8787 when both an emulator and a USB phone are connected. Device integration tests use -Action DeviceTest -Device DEVICE_ID and read the demo password from the local backend configuration. For a debug APK on your local network, point -ApiBaseUrl at a reachable host and set the backend listen address.
 
 ## Demo accounts and flows
 

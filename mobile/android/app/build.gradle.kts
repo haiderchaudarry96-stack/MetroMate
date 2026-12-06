@@ -29,11 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("cloudRelease") {
+            val path = providers.environmentVariable("METROMATE_KEYSTORE_PATH").orNull
+            if (path != null) {
+                storeFile = file(path)
+                storePassword = providers.environmentVariable("METROMATE_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("METROMATE_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("METROMATE_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".cloud"
+            signingConfig = signingConfigs.getByName("cloudRelease")
         }
     }
 }

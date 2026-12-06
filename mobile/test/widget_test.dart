@@ -160,6 +160,35 @@ void main() {
     },
   );
 
+  test(
+    'cloud requests share the health check and send a mutation once',
+    () async {
+      final requests = <String>[];
+      final api = TransitApi(
+        baseUrl: 'https://metromate.example.test/api',
+        client: MockClient((request) async {
+          requests.add('${request.method} ${request.url.path}');
+          if (request.url.path == '/api/health') {
+            expect(request.headers['Authorization'], isNull);
+            return requests.length == 1
+                ? http.Response('<html>Starting</html>', 200)
+                : http.Response('{"status":"ready"}', 200);
+          }
+          return http.Response('{}', 200);
+        }),
+      )..token = 'session-token';
+      await Future.wait([
+        api.request('POST', '/journeys/search', body: {'originId': 1}),
+        api.request('GET', '/stops'),
+      ]);
+      expect(requests.take(2), ['GET /api/health', 'GET /api/health']);
+      expect(
+        requests.skip(2),
+        unorderedEquals(['POST /api/journeys/search', 'GET /api/stops']),
+      );
+    },
+  );
+
   test('API sends exact selected IDs and parses server response', () async {
     final api = TransitApi(
       client: MockClient((request) async {

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Build', 'Check', 'Run', 'DeviceTest')]
+    [ValidateSet('Build', 'BuildCloud', 'Check', 'Run', 'DeviceTest')]
     [string]$Action = 'Build',
 
     [string]$Device,
@@ -18,6 +18,24 @@ $source = (Resolve-Path -LiteralPath $PSScriptRoot).Path
 $localRoot = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'MetroMate-dev'))
 $stage = [IO.Path]::GetFullPath((Join-Path $localRoot 'android-workspace'))
 $marker = Join-Path $localRoot 'android-workspace.metromate'
+
+if ($Action -eq 'BuildCloud') {
+    $cloudUri = $null
+    if (-not [Uri]::TryCreate($ApiBaseUrl, [UriKind]::Absolute, [ref]$cloudUri) -or
+        $cloudUri.Scheme -ne 'https' -or $cloudUri.IsLoopback -or
+        $cloudUri.AbsolutePath.TrimEnd('/') -ne '/api' -or
+        $cloudUri.Query -or $cloudUri.Fragment -or $cloudUri.UserInfo) {
+        throw 'Provide the deployed HTTPS API URL ending in /api for the cloud APK.'
+    }
+    foreach ($name in @('METROMATE_KEYSTORE_PATH', 'METROMATE_KEYSTORE_PASSWORD', 'METROMATE_KEY_ALIAS', 'METROMATE_KEY_PASSWORD')) {
+        if (-not [Environment]::GetEnvironmentVariable($name)) { throw "Set $name in the local signing environment." }
+    }
+    if (-not ([IO.Path]::IsPathRooted($env:METROMATE_KEYSTORE_PATH)) -or
+        -not (Test-Path -LiteralPath $env:METROMATE_KEYSTORE_PATH -PathType Leaf)) {
+        throw 'METROMATE_KEYSTORE_PATH must point to an existing local keystore.'
+    }
+    if (-not $PSBoundParameters.ContainsKey('ApkName')) { $ApkName = 'metromate-cloud.apk' }
+}
 
 if ((Split-Path -Parent $stage) -ne $localRoot -or $source -eq $stage) {
     throw 'The local build workspace must be separate from the source folder.'
@@ -64,7 +82,7 @@ function Invoke-Flutter([string[]]$FlutterArguments) {
 }
 
 $dartDefines = @()
-if ($ApiBaseUrl) { $dartDefines += "--dart-define=API_BASE_URL=$ApiBaseUrl" }
+if ($ApiBaseUrl) { $dartDefines += "--dart-define=API_BASE_URL=$($ApiBaseUrl.TrimEnd('/'))" }
 
 Push-Location -LiteralPath $stage
 try {
@@ -100,11 +118,12 @@ try {
                 Remove-Item -LiteralPath $testDefines -ErrorAction SilentlyContinue
             }
         }
-        'Build' {
-            Invoke-Flutter (@('build', 'apk', '--debug') + $dartDefines)
+        { $_ -in 'Build', 'BuildCloud' } {
+            $mode = if ($Action -eq 'BuildCloud') { 'release' } else { 'debug' }
+            Invoke-Flutter (@('build', 'apk', "--$mode") + $dartDefines)
             $artifactFolder = Join-Path $source 'artifacts'
             New-Item -ItemType Directory -Force -Path $artifactFolder | Out-Null
-            $localApk = Join-Path $stage 'build/app/outputs/flutter-apk/app-debug.apk'
+            $localApk = Join-Path $stage "build/app/outputs/flutter-apk/app-$mode.apk"
             $published = Join-Path $artifactFolder $ApkName
             Copy-Item -LiteralPath $localApk -Destination $published
             if ((Get-FileHash -LiteralPath $localApk).Hash -ne (Get-FileHash -LiteralPath $published).Hash) {

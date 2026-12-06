@@ -32,8 +32,77 @@ class TransitApi {
           );
   final http.Client _client;
   final String baseUrl;
+  final _uptime = Stopwatch()..start();
+  late final _cloud = Uri.parse(baseUrl).scheme == 'https';
+  Duration? _cloudReadyAt;
+  Future<void>? _cloudWarmup;
   String? token;
   Future<void> Function()? onUnauthorized;
+
+  Future<void> _ensureCloudReady() async {
+    if (!_cloud) return;
+    final readyAt = _cloudReadyAt;
+    if (readyAt != null &&
+        _uptime.elapsed - readyAt < const Duration(minutes: 14)) {
+      return;
+    }
+    final pending = _cloudWarmup ??= _waitForHealth();
+    try {
+      await pending;
+    } finally {
+      if (identical(_cloudWarmup, pending)) _cloudWarmup = null;
+    }
+  }
+
+  Future<void> _waitForHealth() async {
+    final deadline = _uptime.elapsed + const Duration(seconds: 75);
+    while (_uptime.elapsed < deadline) {
+      try {
+        final remaining = deadline - _uptime.elapsed;
+        final response = await _client
+            .get(
+              Uri.parse('$baseUrl/health'),
+              headers: {'Accept': 'application/json'},
+            )
+            .timeout(
+              remaining < const Duration(seconds: 12)
+                  ? remaining
+                  : const Duration(seconds: 12),
+            );
+        if (response.statusCode == 200) {
+          if (jsonDecode(response.body) case {'status': 'ready'}) {
+            _cloudReadyAt = _uptime.elapsed;
+            return;
+          }
+        }
+      } on TimeoutException {
+        // Render can hold the request while it starts the service.
+      } on FormatException {
+        // During startup the hosting proxy can return an HTML loading page.
+      } on SocketException {
+        throw _offlineFailure;
+      } on http.ClientException {
+        throw _offlineFailure;
+      }
+      final remaining = deadline - _uptime.elapsed;
+      if (remaining > Duration.zero) {
+        await Future<void>.delayed(
+          remaining < const Duration(seconds: 2)
+              ? remaining
+              : const Duration(seconds: 2),
+        );
+      }
+    }
+    throw const ApiFailure(
+      'MetroMate is still starting. Wait a moment and try again.',
+      offline: true,
+    );
+  }
+
+  static const _offlineFailure = ApiFailure(
+    'MetroMate could not connect. Check your connection and try again.',
+    offline: true,
+  );
 
   Future<Json> request(
     String method,
@@ -41,6 +110,7 @@ class TransitApi {
     Json? body,
     bool protected = true,
   }) async {
+    await _ensureCloudReady();
     final usedToken = token;
     final headers = <String, String>{
       'Accept': 'application/json',
@@ -57,18 +127,19 @@ class TransitApi {
           .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 10));
     } on TimeoutException {
-      throw const ApiFailure('The server is taking too long. Try again.');
+      if (_cloud) _cloudReadyAt = null;
+      throw const ApiFailure(
+        'The server is taking too long. Try again.',
+        offline: true,
+      );
     } on SocketException {
-      throw const ApiFailure(
-        'MetroMate could not connect. Check your connection and try again.',
-        offline: true,
-      );
+      _cloudReadyAt = null;
+      throw _offlineFailure;
     } on http.ClientException {
-      throw const ApiFailure(
-        'MetroMate could not connect. Check your connection and try again.',
-        offline: true,
-      );
+      _cloudReadyAt = null;
+      throw _offlineFailure;
     }
+    if (_cloud && response.statusCode >= 500) _cloudReadyAt = null;
     if (response.statusCode == 204) return {};
     Json payload;
     try {

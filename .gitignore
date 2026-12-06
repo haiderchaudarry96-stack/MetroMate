@@ -17,6 +17,9 @@ coverage/
 *.aab
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.dpapi
 key.properties
 local.properties
 /mobile/artifacts/
