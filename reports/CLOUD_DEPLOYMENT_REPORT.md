@@ -31,7 +31,7 @@ The database owner handles schema and fixture provisioning. The API uses a restr
 | Database schema, seed and runtime TLS | Both migrations applied. Verified 50 stops, 39 routes, 37 active routes, 956 schedules, 26 demo accounts, 50 demo trips, and zero invalid foreign keys. Owner and runtime connections negotiated TLS 1.3 with certificate verification. The runtime role could register users and had no schema creation or migration history update permission. |
 | Backend preflight | 19 local HTTP and PostgreSQL integration tests passed. A loopback instance using the production configuration and Neon passed sign-in, separate demo passwords, passenger role restrictions, validation and revocation before public deployment. |
 | Flutter preflight | Analyzer clean and 10 tests passed, including cloud readiness and single submission. |
-| Render HTTPS API | Render rejected the private repository as unfetchable. GitHub deployment access for this repository is required before the service can build. |
+| Render HTTPS API | GitHub deployment access was granted. The Free service creation request then returned HTTP 402 and required payment-method verification. Provisioning awaits the project owner's hosting decision. |
 | Signed cloud APK and Android API test | Pending a healthy HTTPS backend |
 | Independent physical mobile-data test | Pending |
 | GitHub v1.0.0 release | Pending independent Android verification |

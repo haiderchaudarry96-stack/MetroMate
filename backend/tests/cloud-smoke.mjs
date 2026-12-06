@@ -58,6 +58,7 @@ try {
   const registeredToken = await login(loginTest.email, loginTest.password, 'passenger');
   assert.equal((await run('/me', registeredToken)).id, registered.user.id);
   await run('/admin/routes', registeredToken, { status: 403 });
+  await run('/admin/routes', registeredToken, { method: 'POST', body: {}, status: 403 });
   await run('/driver/trips', registeredToken, { status: 403 });
   console.log('PASS registration, login, validation and role isolation');
 
@@ -88,12 +89,22 @@ try {
   await run('/saved/' + plan.id, integration, { method: 'PUT', status: [200, 201] });
   assert.ok((await run('/saved', integration)).saved.some(item => item.id === plan.id));
   assert.ok(!(await run('/saved', registeredToken)).saved.some(item => item.id === plan.id));
+  await run('/saved/' + plan.id, registeredToken, { method: 'PUT', status: 201 });
+  await run('/saved/' + plan.id, registeredToken, { method: 'DELETE', status: 204 });
+  assert.deepEqual((await run('/saved', registeredToken)).saved, []);
   const notices = (await run('/notifications', integration)).notifications;
   assert.ok(notices.length);
   await run('/notifications/' + notices[0].id, registeredToken, { method: 'PATCH', status: 404 });
   await run('/notifications/' + notices[0].id, integration, { method: 'PATCH', status: 204 });
   await run('/notifications/read-all', integration, { method: 'POST', status: 204 });
   assert.equal((await run('/notifications', integration)).unread, 0);
+  const prefs = await run('/preferences', registeredToken);
+  assert.equal(prefs.routePreference, 'fastest');
+  const updated = await run('/preferences', registeredToken, {
+    method: 'PATCH', body: { routePreference: 'cheapest', notifications: false },
+  });
+  assert.equal(updated.routePreference, 'cheapest');
+  assert.equal(updated.notifications, false);
   console.log('PASS saved routes, notifications and account isolation');
 
   admin = await demo('admin', adminPassword, 'admin');
@@ -113,7 +124,7 @@ try {
   await run('/admin/routes', driver, { status: 403 });
   const localDay = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Karachi', dateStyle:'short' }).format(new Date());
   const { trips } = await run('/driver/trips', driver);
-  const trip = trips.findLast(item => item.status === 'assigned' && item.serviceDate === localDay);
+  const trip = trips.find(item => item.status === 'assigned' && item.serviceDate === localDay && item.routeCode === 'MM-01');
   assert.ok(trip, 'An assigned demo driver trip is required for today');
   const driverPath = '/driver/trips/' + trip.id;
   assert.equal((await run(driverPath + '/start', driver, { method: 'POST' })).status, 'active');
@@ -122,6 +133,8 @@ try {
   const tracking = await run('/tracking?tripId=' + trip.id, passenger);
   assert.equal(tracking.simulated, true);
   assert.equal(tracking.buses[0].tripId, trip.id);
+  const journeyTracking = await run('/tracking?journeyId=' + plan.id, passenger);
+  assert.ok(journeyTracking.buses.some(bus => bus.tripId === trip.id));
   assert.equal((await run(driverPath + '/end', driver, { method: 'POST' })).status, 'ended');
   activeTrip = undefined;
   assert.deepEqual((await run('/tracking?tripId=' + trip.id, passenger)).buses, []);
