@@ -5,12 +5,11 @@ import { authentication } from './routes/auth.js';
 import { passengerRoutes } from './routes/passenger.js';
 import { operationsRoutes } from './routes/operations.js';
 
-export function createApp(database, options) {
+export function createApp(database, options, app = express()) {
   if (!options.secret || options.secret.length < 32) throw new Error('Set JWT_SECRET to at least 32 characters.');
   if (!Number.isInteger(options.sessionHours) || options.sessionHours < 1 || options.sessionHours > 168) {
     throw new Error('Set SESSION_HOURS to an integer from 1 to 168.');
   }
-  const app = express();
   const {router,authorize} = authentication(database,options);
   if (options.behindHostingProxy) app.set('trust proxy', 1);
   app.disable('x-powered-by');
