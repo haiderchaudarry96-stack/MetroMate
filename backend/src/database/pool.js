@@ -1,6 +1,8 @@
 import pg from 'pg';
+import { attachDatabasePool } from '@vercel/functions';
 
 const cloud = process.env.APP_ENV === 'production';
+const onVercel = process.env.VERCEL === '1';
 const connectionString = process.env.DATABASE_URL;
 let remote = {};
 if (connectionString) {
@@ -30,9 +32,10 @@ export const pool = new pg.Pool({
   connectionTimeoutMillis: connectionString ? 12_000 : 3_000,
   statement_timeout: connectionString ? 10_000 : 6_000,
   idleTimeoutMillis: 10000,
-  max: cloud ? 5 : 10
+  max: onVercel ? 3 : cloud ? 5 : 10
 });
 pool.on('error', error => console.error('Idle database connection failed:', error.code));
+if (onVercel) attachDatabasePool(pool);
 
 export async function transaction(database, operation) {
   const client = await database.connect();

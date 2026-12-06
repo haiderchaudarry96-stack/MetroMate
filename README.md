@@ -4,9 +4,9 @@ MetroMate Phase 2 is a native Flutter Android app for planning journeys in a sim
 
 ## Cloud deployment
 
-The cloud APK uses an HTTPS API on Render and a PostgreSQL database on Neon. The [cloud deployment report](reports/CLOUD_DEPLOYMENT_REPORT.md) records the verified service, Android build, and release status. The USB and emulator debug builds below remain available for local development.
+The cloud APK uses an HTTPS API on Vercel and a PostgreSQL database on Neon. The [cloud deployment report](reports/CLOUD_DEPLOYMENT_REPORT.md) records the verified service, Android build, and release status. The USB and emulator debug builds below remain available for local development.
 
-Deploy the private repository's `main` branch to a Render **Free** Node.js web service. Set the root to `backend`, build command to `npm ci --omit=dev`, start command to `npm start`, and health check to `/api/health`. Set `APP_ENV=production`, use Render's `PORT`, and configure `DATABASE_URL` and `JWT_SECRET` in Render's protected environment settings. The API binds to `0.0.0.0` in production and verifies the database server's TLS certificate.
+Deploy the `backend` directory to a Vercel **Hobby** project. The project configuration selects Express and the Singapore function region. Vercel runs the same Express app as a serverless function through `backend/app.js`. Set `APP_ENV=production`, set the pooled Neon runtime URL as `DATABASE_URL`, and configure `JWT_SECRET` in the project's protected Production environment. Use the stable production domain ending in `/api` for Android. `GET /api/health` verifies database readiness.
 
 Run `npm run migrate` once with the Neon database owner connection before deploying. Use a restricted runtime database login on Render. Seed demo data and set separate demo passwords through the database owner connection before exposing the API. Cloud runtime startup does not seed accounts.
 
@@ -16,11 +16,11 @@ Set `METROMATE_KEYSTORE_PATH`, `METROMATE_KEYSTORE_PASSWORD`, `METROMATE_KEY_ALI
 
 ~~~powershell
 pwsh -NoProfile -File mobile/build-android.ps1 -Action BuildCloud `
-  -ApiBaseUrl "https://YOUR-RENDER-SERVICE.onrender.com/api" `
+  -ApiBaseUrl "https://YOUR-VERCEL-PROJECT.vercel.app/api" `
   -GradleHome "D:/MetroMate-dev/gradle"
 ~~~
 
-The build writes `mobile/artifacts/metromate-cloud.apk`. A first connection after Render has been idle can take about a minute. The app checks API readiness before sending the requested action. [Render Free services](https://render.com/docs/free)
+The build writes `mobile/artifacts/metromate-cloud.apk`. The first connection after an idle period can take longer while Vercel initializes the function and Neon starts its compute. The app checks API readiness before sending the requested action. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
 
 ## Start PostgreSQL and the API
 

@@ -76,7 +76,7 @@ class TransitApi {
           }
         }
       } on TimeoutException {
-        // Render can hold the request while it starts the service.
+        // The first request can wait for the hosted service or database.
       } on FormatException {
         // During startup the hosting proxy can return an HTML loading page.
       } on SocketException {

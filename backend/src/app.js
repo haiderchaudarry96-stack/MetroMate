@@ -12,7 +12,7 @@ export function createApp(database, options) {
   }
   const app = express();
   const {router,authorize} = authentication(database,options);
-  if (options.behindRenderProxy) app.set('trust proxy', 1);
+  if (options.behindHostingProxy) app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(helmet(),express.json({limit:'32kb'}));
   app.use((req,res,next) => { res.set('Cache-Control','no-store'); next(); });

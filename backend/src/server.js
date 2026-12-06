@@ -6,7 +6,7 @@ const cloud = process.env.APP_ENV === 'production';
 const app = createApp(pool, {
   secret: process.env.JWT_SECRET,
   sessionHours: Number(process.env.SESSION_HOURS ?? 72),
-  behindRenderProxy: cloud && process.env.RENDER === 'true',
+  behindHostingProxy: cloud && process.env.RENDER === 'true',
 });
 const host = process.env.HOST ?? (cloud ? '0.0.0.0' : '127.0.0.1');
 const port = Number(process.env.PORT ?? 8787);
