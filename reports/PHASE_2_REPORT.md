@@ -1,5 +1,7 @@
 # MetroMate Development Phase 2
 
+The [cloud deployment report](CLOUD_DEPLOYMENT_REPORT.md) covers the signed Android release, public Vercel API, Neon database, and final verification.
+
 ## Delivery and design
 
 The primary application is a native Flutter Android project in mobile. The former web prototype remains available as a design reference. The app uses the supplied MetroMate colors, Raleway, Montserrat and Inter type, Figma SVG icons, and schematic map artwork. The Figma file was inspected without making edits. The Phase 1 exports include the 25 app frames, four overlays and reference state pages. A fresh Figma read also verified the source page inventory.
@@ -123,9 +125,9 @@ The root README has the PowerShell commands to configure, start and seed the dat
 | 7.2 Stack | Flutter and Dart on Android, Express and PostgreSQL, local fixture insertion through the seed, SQLite on Android |
 | 7.3 Feature status | Core and supporting features are described above. The verification table records the executed checks. |
 | 7.4 Figma vs app | Six side-by-side native comparisons and a difference table are included. |
-| 7.5 Repository and demo | Local setup and sample credentials are documented. A hosted demo, group video and student contribution attribution await the group’s submission work. |
+| 7.5 Repository and demo | The README documents local setup and passenger demo access. The cloud deployment report records the hosted API and Android release. |
 | 7.6 Backend bonus | Persistent PostgreSQL with real login, registration, password hashing, server-side validation, role permissions, parameterized queries, migrations and an API reference |
 
 ## Limitations and Phase 3
 
-Timetables and prices are synthetic. Driver position changes are explicit simulator actions. Voice recognition, live fleet GPS, traffic-aware travel times, and push notification delivery are outside this phase. The app uses snapshot-based cache refresh on demand and has no background synchronization. The route search is bounded to four legs and daily recurring service. The debug configuration uses local HTTP. Driver and administrator operations were verified over HTTP. A full manual audit of operator screens and assistive technology remains open. Phase 3 should address release signing, HTTPS deployment, the course demo video and submission packaging.
+Timetables and prices are synthetic. Driver position changes are explicit simulator actions. Voice recognition, live fleet GPS, traffic-aware travel times, and push notification delivery are outside this phase. The app uses snapshot-based cache refresh on demand. The route search is bounded to four legs and daily recurring service. Local debug builds use HTTP. The cloud release uses a signed APK and an HTTPS API. Driver and administrator operations were verified through the API.

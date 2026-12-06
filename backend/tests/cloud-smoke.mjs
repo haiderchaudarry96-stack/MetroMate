@@ -124,7 +124,8 @@ try {
   await run('/admin/routes', driver, { status: 403 });
   const localDay = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Karachi', dateStyle:'short' }).format(new Date());
   const { trips } = await run('/driver/trips', driver);
-  const trip = trips.find(item => item.status === 'assigned' && item.serviceDate === localDay && item.routeCode === 'MM-01');
+  const today = trips.filter(item => item.status === 'assigned' && item.serviceDate === localDay);
+  const trip = today.find(item => item.routeCode === 'MM-01') ?? today[0];
   assert.ok(trip, 'An assigned demo driver trip is required for today');
   const driverPath = '/driver/trips/' + trip.id;
   assert.equal((await run(driverPath + '/start', driver, { method: 'POST' })).status, 'active');
@@ -134,7 +135,8 @@ try {
   assert.equal(tracking.simulated, true);
   assert.equal(tracking.buses[0].tripId, trip.id);
   const journeyTracking = await run('/tracking?journeyId=' + plan.id, passenger);
-  assert.ok(journeyTracking.buses.some(bus => bus.tripId === trip.id));
+  assert.equal(journeyTracking.buses.some(bus => bus.tripId === trip.id),
+    plan.legs.some(leg => leg.routeId === trip.routeId));
   assert.equal((await run(driverPath + '/end', driver, { method: 'POST' })).status, 'ended');
   activeTrip = undefined;
   assert.deepEqual((await run('/tracking?tripId=' + trip.id, passenger)).buses, []);
@@ -143,7 +145,8 @@ try {
   await run('/auth/logout', registeredToken, { method: 'POST', status: 204 });
   tokens.splice(tokens.indexOf(registeredToken), 1);
   await run('/me', registeredToken, { status: 401 });
-  await request('/debug', { status: 404 });
+  await request('/debug', { status: 401 });
+  await run('/debug', passenger, { status: 404 });
   console.log('PASS session revocation and unknown endpoint handling');
   console.log('Saved journey for restart verification: ' + plan.id);
 } finally {

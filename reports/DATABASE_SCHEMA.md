@@ -33,3 +33,5 @@ A search materializes the returned itineraries into journey, leg, and ordered-st
 The migration runner records each applied file transactionally. The demo seed preserves stable route IDs and adds the wider service windows to unedited baseline timetables. Custom timetables and existing trip references are preserved. SQLite caches retrieved itineraries by signed-in owner and exact journey ID on Android.
 
 The Neon PostgreSQL 17 deployment applied both migrations and verified 20 tables, 26 foreign key constraints and zero unvalidated foreign keys in the application schema. The owner and restricted application login negotiated TLS 1.3. See the [cloud deployment report](CLOUD_DEPLOYMENT_REPORT.md) for the seed inventory and access checks.
+
+The public demo has one designated passenger account. Its role is resolved from the database when a session is used. The API checks this role before administrative and driver operations. Saved journeys and notifications are scoped to the authenticated user ID.
